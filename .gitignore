@@ -18,9 +18,11 @@ Thumbs.db
 # =====================
 # FRONTEND (Angular)
 # =====================
-todoAppDevFront/node_modules/
-todoAppDevFront/.angular/
-todoAppDevFront/dist/
+todoAppDevFront/todo-app-front/.angular/
+todoAppDevFront/todo-app-front/node_modules/
+todoAppDevFront/todo-app-front/dist/
+todoAppDevBack/node_modules/
+todoAppDevBack/.env
 
 # =====================
 # BACKEND (Node)
