@@ -1,0 +1,138 @@
+<div
+  *ngIf="mostrarMensaje"
+  class="notificacion"
+  [ngClass]="tipoMensaje === 'success' ? 'notificacion-exito' : 'notificacion-error'"
+>
+  {{ mensaje }}
+</div>
+
+<div class="tareas-contenido">
+  <div class="encabezado">
+    <div>
+      <h1>Tareas</h1>
+      <p>Gestiona las tareas y asígnalas a proyectos e ingenieros</p>
+    </div>
+
+    <button class="btn-nuevo" (click)="abrirModal()">
+      + Crear tarea
+    </button>
+  </div>
+
+  <div *ngIf="cargando" class="mensaje-panel">
+    Cargando tareas...
+  </div>
+
+  <div *ngIf="!cargando && tareas.length === 0" class="mensaje-panel">
+    Aún no hay tareas registradas.
+  </div>
+
+  <div class="grid-tareas" *ngIf="!cargando && tareas.length > 0">
+    <div class="card-tarea" *ngFor="let tarea of tareas">
+      <div class="card-header">
+        <h3>{{ tarea.titulo }}</h3>
+
+        <div class="acciones">
+          <button class="btn-editar" (click)="abrirModalEditar(tarea)">
+            Editar
+          </button>
+          <button class="btn-eliminar" (click)="eliminarTarea(tarea._id)">
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <p class="descripcion">{{ tarea.descripcion }}</p>
+
+      <p class="dato">
+        <strong>Proyecto:</strong>
+        {{ tarea.proyecto?.nombre }}
+      </p>
+
+      <p class="dato">
+        <strong>Ingeniero:</strong>
+        {{ tarea.ingenieroAsignado?.nombre }}
+      </p>
+
+      <div class="tags">
+        <span class="tag" [ngClass]="claseEstado(tarea.estado)">
+          {{ tarea.estado }}
+        </span>
+
+        <span class="tag" [ngClass]="clasePrioridad(tarea.prioridad)">
+          {{ tarea.prioridad }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-fondo" *ngIf="mostrarModal">
+  <div class="modal">
+    <h2>{{ modoEdicion ? 'Editar tarea' : 'Crear tarea' }}</h2>
+
+    <div class="campo">
+      <label>Nombre de la tarea</label>
+      <input
+        type="text"
+        [(ngModel)]="tareaForm.titulo"
+        placeholder="Nombre de la tarea"
+      />
+    </div>
+
+    <div class="campo">
+      <label>Descripción</label>
+      <textarea
+        rows="4"
+        [(ngModel)]="tareaForm.descripcion"
+        placeholder="Descripción de la tarea"
+      ></textarea>
+    </div>
+
+    <div class="campo">
+      <label>Proyecto</label>
+      <select [(ngModel)]="tareaForm.proyecto">
+        <option value="">Selecciona un proyecto</option>
+        <option *ngFor="let proyecto of proyectos" [value]="proyecto._id">
+          {{ proyecto.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Ingeniero</label>
+      <select [(ngModel)]="tareaForm.ingenieroAsignado">
+        <option value="">Selecciona un ingeniero</option>
+        <option *ngFor="let ingeniero of ingenieros" [value]="ingeniero._id">
+          {{ ingeniero.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="fila">
+      <div class="campo">
+        <label>Prioridad</label>
+        <select [(ngModel)]="tareaForm.prioridad">
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Estado</label>
+        <select [(ngModel)]="tareaForm.estado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="En progreso">En progreso</option>
+          <option value="Finalizada">Finalizada</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="acciones-modal">
+      <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarTarea()">
+        {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

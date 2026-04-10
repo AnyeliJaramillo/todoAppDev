@@ -1,0 +1,112 @@
+<div
+  *ngIf="mostrarMensaje"
+  class="notificacion"
+  [ngClass]="tipoMensaje === 'success' ? 'notificacion-exito' : 'notificacion-error'"
+>
+  {{ mensaje }}
+</div>
+
+<div class="usuarios-contenido">
+  <div class="encabezado">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Gestiona los perfiles de los ingenieros registrados</p>
+    </div>
+
+    <button class="btn-nuevo" (click)="abrirModalNuevo()">
+      + Crear usuario
+    </button>
+  </div>
+
+ <div *ngIf="cargando" class="mensaje-panel">
+  Cargando usuarios...
+</div>
+
+
+
+  <div *ngIf="!cargando && usuarios.length === 0" class="mensaje-panel">
+    Aún no hay ingenieros registrados.
+  </div>
+
+  <div class="tabla-contenedor" *ngIf="!cargando && usuarios.length > 0">
+    <table class="tabla-usuarios">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios">
+          <td>{{ usuario.nombre }}</td>
+          <td>{{ usuario.correo }}</td>
+          <td>{{ usuario.rol }}</td>
+          <td>
+            <span class="estado" [ngClass]="usuario.activo ? 'estado-activo' : 'estado-inactivo'">
+              {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td class="acciones">
+            <button class="btn-editar" (click)="abrirModalEditar(usuario)">
+              Editar
+            </button>
+            <button class="btn-eliminar" (click)="eliminarUsuario(usuario._id)">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-fondo" *ngIf="mostrarModal">
+  <div class="modal">
+    <h2>{{ modoEdicion ? 'Editar usuario' : 'Crear usuario' }}</h2>
+
+    <div class="campo">
+      <label>Nombre</label>
+      <input
+        type="text"
+        [(ngModel)]="usuarioForm.nombre"
+        placeholder="Nombre del ingeniero"
+      />
+    </div>
+
+    <div class="campo">
+      <label>Correo</label>
+      <input
+        type="email"
+        [(ngModel)]="usuarioForm.correo"
+        placeholder="correo@ejemplo.com"
+      />
+    </div>
+
+    <div class="campo">
+      <label>Contraseña {{ modoEdicion ? '(opcional)' : '' }}</label>
+      <input
+        type="password"
+        [(ngModel)]="usuarioForm.password"
+        placeholder="Ingresa la contraseña"
+      />
+    </div>
+
+    <div class="campo">
+      <label>Estado</label>
+      <select [(ngModel)]="usuarioForm.activo">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+
+    <div class="acciones-modal">
+      <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarUsuario()">
+        {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

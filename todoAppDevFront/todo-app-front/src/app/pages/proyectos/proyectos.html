@@ -1,0 +1,152 @@
+<div class="contenedor-proyectos">
+
+  <div
+    *ngIf="mostrarMensaje"
+    class="notificacion"
+    [ngClass]="tipoMensaje === 'success' ? 'notificacion-exito' : 'notificacion-error'"
+  >
+    {{ mensaje }}
+  </div>
+
+  <!-- BOTÓN REGRESAR -->
+  <div class="barra-regreso">
+  <button class="btn-regresar" (click)="irAInicio()">
+    ← Inicio
+  </button>
+</div>
+
+  <div class="encabezado">
+    <h1>Gestión de proyectos</h1>
+    <p>Administra todos los proyectos de desarrollo</p>
+  </div>
+
+  <div class="zona-superior">
+    <div class="barra-superior">
+      <input
+        type="text"
+        placeholder="Buscar proyectos..."
+        [(ngModel)]="busqueda"
+        (input)="filtrarProyectos()"
+      />
+    </div>
+
+    <button class="btn-nuevo" (click)="abrirModalNuevo()">
+      + Nuevo proyecto
+    </button>
+  </div>
+
+  <div *ngIf="cargando" class="mensaje-info">
+    Cargando proyectos...
+  </div>
+
+  <div *ngIf="!cargando && proyectosFiltrados.length === 0" class="mensaje-info">
+    No hay proyectos registrados
+  </div>
+
+  <div class="grid-proyectos" *ngIf="!cargando && proyectosFiltrados.length > 0">
+    <div class="card-proyecto" *ngFor="let proyecto of proyectosFiltrados">
+
+      <div class="card-header">
+        <h3>{{ proyecto.nombre }}</h3>
+
+        <div class="acciones">
+          <button class="btn-editar" (click)="abrirModalEditar(proyecto)">
+            Editar
+          </button>
+          <button class="btn-eliminar" (click)="eliminarProyecto(proyecto._id)">
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <p class="descripcion">
+        {{ proyecto.descripcion }}
+      </p>
+
+      <p class="asignado" *ngIf="proyecto.ingenieroAsignado">
+        Asignado a:
+        {{ proyecto.ingenieroAsignado?.nombre || obtenerNombreIngeniero(proyecto.ingenieroAsignado) }}
+      </p>
+
+      <div class="tags">
+        <span class="tag" [ngClass]="claseEstado(proyecto.estado)">
+          {{ proyecto.estado }}
+        </span>
+
+        <span class="tag" [ngClass]="clasePrioridad(proyecto.prioridad)">
+          {{ proyecto.prioridad }}
+        </span>
+      </div>
+
+      <div class="fecha">
+        Entrega: {{ proyecto.fechaEntrega | date:'dd/MM/yyyy' }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-fondo" *ngIf="mostrarModal">
+  <div class="modal">
+    <h2>{{ modoEdicion ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
+
+    <div class="campo">
+      <label>Nombre</label>
+      <input
+        type="text"
+        [(ngModel)]="proyectoForm.nombre"
+        placeholder="Nombre del proyecto"
+      />
+    </div>
+
+    <div class="campo">
+      <label>Descripción</label>
+      <textarea
+        rows="4"
+        [(ngModel)]="proyectoForm.descripcion"
+        placeholder="Descripción del proyecto"
+      ></textarea>
+    </div>
+
+    <div class="fila">
+      <div class="campo">
+        <label>Estado</label>
+        <select [(ngModel)]="proyectoForm.estado">
+          <option value="Activo">Activo</option>
+          <option value="En espera">En espera</option>
+          <option value="Finalizado">Finalizado</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Prioridad</label>
+        <select [(ngModel)]="proyectoForm.prioridad">
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Ingeniero asignado</label>
+      <select [(ngModel)]="proyectoForm.ingenieroAsignado">
+        <option value="">Selecciona un ingeniero</option>
+        <option *ngFor="let ingeniero of ingenieros" [value]="ingeniero._id">
+          {{ ingeniero.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Fecha de entrega</label>
+      <input type="date" [(ngModel)]="proyectoForm.fechaEntrega" />
+    </div>
+
+    <div class="acciones-modal">
+      <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+      <button class="btn-guardar" (click)="guardarProyecto()">
+        {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

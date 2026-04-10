@@ -1,0 +1,11 @@
+<div class="min-h-screen bg-slate-950 text-white p-8">
+  <h1 class="text-4xl font-bold mb-4">Panel de Ingeniero</h1>
+  <p class="mb-6">Bienvenido, {{ usuario?.nombre }}</p>
+
+  <button
+    (click)="logout()"
+    class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-semibold"
+  >
+    Cerrar sesión
+  </button>
+</div>
