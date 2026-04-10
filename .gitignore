@@ -1,0 +1,34 @@
+# =====================
+# GLOBAL
+# =====================
+node_modules/
+*.log
+
+# ENV
+.env
+.env.*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# =====================
+# FRONTEND (Angular)
+# =====================
+todoAppDevFront/node_modules/
+todoAppDevFront/.angular/
+todoAppDevFront/dist/
+
+# =====================
+# BACKEND (Node)
+# =====================
+todoAppDevBack/node_modules/
+
+# =====================
+# OTROS
+# =====================
+coverage/
+build/
