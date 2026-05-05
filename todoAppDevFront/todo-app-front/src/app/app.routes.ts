@@ -35,19 +35,30 @@ export const routes: Routes = [
         component: Tareas,
         canActivate: [authGuard]
       },
-
-      {
-        path: 'ingeniero',
-        component: Ingeniero,
-        canActivate: [roleGuard],
-        data: { rol: 'ingeniero' }
-      },
       {
         path: 'usuarios',
         component: UsuariosComponent,
         canActivate: [roleGuard],
         data: { rol: 'admin' }
       },
+      {
+  path: 'ingeniero',
+  component: Ingeniero,
+  canActivate: [authGuard, roleGuard],
+  data: { rol: 'ingeniero' }
+},
+{
+  path: 'ingeniero/proyectos',
+  component: Ingeniero,
+  canActivate: [authGuard, roleGuard],
+  data: { rol: 'ingeniero' }
+},
+{
+  path: 'ingeniero/tareas',
+  component: Ingeniero,
+  canActivate: [authGuard, roleGuard],
+  data: { rol: 'ingeniero' }
+}
     ]
   },
 

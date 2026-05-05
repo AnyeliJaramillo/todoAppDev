@@ -19,6 +19,10 @@ export class UsuariosComponent implements OnInit {
   modoEdicion = false;
   usuarioEditandoId = '';
 
+  cerrandoMensaje = false;
+  mostrarConfirmarEliminar = false;
+  usuarioEliminarId = '';
+
   mensaje = '';
   mostrarMensaje = false;
   tipoMensaje: 'success' | 'error' = 'success';
@@ -154,31 +158,63 @@ cargarUsuarios(): void {
     }
   }
 
-  eliminarUsuario(id?: string): void {
-    if (!id) return;
+  abrirConfirmarEliminar(id?: string): void {
+  if (!id) return;
 
-    const confirmado = confirm('¿Seguro que deseas eliminar este usuario?');
-    if (!confirmado) return;
+  this.usuarioEliminarId = id;
+  this.mostrarConfirmarEliminar = true;
+}
 
-    this.usuariosService.eliminarUsuario(id).subscribe({
-      next: () => {
-        this.cargarUsuarios();
-        this.mostrarNotificacion('Usuario eliminado correctamente', 'success');
-      },
-      error: (error) => {
-        console.error('Error al eliminar usuario', error);
-        this.mostrarNotificacion('No se pudo eliminar el usuario', 'error');
-      }
-    });
-  }
+cerrarConfirmarEliminar(): void {
+  this.mostrarConfirmarEliminar = false;
+  this.usuarioEliminarId = '';
+}
+
+confirmarEliminarUsuario(): void {
+  if (!this.usuarioEliminarId) return;
+
+  this.usuariosService.eliminarUsuario(this.usuarioEliminarId).subscribe({
+    next: () => {
+      this.cerrarConfirmarEliminar();
+      this.cargarUsuarios();
+      this.mostrarNotificacion('Usuario eliminado correctamente', 'success');
+    },
+    error: (error) => {
+      console.error('Error al eliminar usuario', error);
+      this.cerrarConfirmarEliminar();
+      this.mostrarNotificacion('No se pudo eliminar el usuario', 'error');
+    }
+  });
+}
+
+  mostrarModalVer = false;
+usuarioSeleccionado: any = null;
+
+abrirModalVer(usuario: any): void {
+  this.usuarioSeleccionado = usuario;
+  this.mostrarModalVer = true;
+}
+
+cerrarModalVer(): void {
+  this.mostrarModalVer = false;
+  this.usuarioSeleccionado = null;
+}
 
   mostrarNotificacion(texto: string, tipo: 'success' | 'error'): void {
-    this.mensaje = texto;
-    this.tipoMensaje = tipo;
-    this.mostrarMensaje = true;
+  this.mensaje = texto;
+  this.tipoMensaje = tipo;
+  this.mostrarMensaje = true;
+  this.cerrandoMensaje = false;
 
-    setTimeout(() => {
-      this.mostrarMensaje = false;
-    }, 2500);
-  }
+  setTimeout(() => {
+    this.cerrandoMensaje = true;
+    this.cdRef.detectChanges();
+  }, 2200);
+
+  setTimeout(() => {
+    this.mostrarMensaje = false;
+    this.cerrandoMensaje = false;
+    this.cdRef.detectChanges();
+  }, 2500);
+}
 }

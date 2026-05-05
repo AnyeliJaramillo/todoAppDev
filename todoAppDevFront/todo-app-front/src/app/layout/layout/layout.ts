@@ -12,12 +12,16 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class LayoutComponent {
   usuario: any = null;
+  modoOscuro = false;
 
   constructor(
     private authService: AuthService,
     private router: Router
   ) {
     this.usuario = this.authService.getUsuario();
+
+    const modoGuardado = localStorage.getItem('modoOscuro');
+    this.modoOscuro = modoGuardado === 'true';
   }
 
   get esAdmin(): boolean {
@@ -26,6 +30,11 @@ export class LayoutComponent {
 
   get esIngeniero(): boolean {
     return this.usuario?.rol === 'ingeniero';
+  }
+
+  toggleModoOscuro(): void {
+    this.modoOscuro = !this.modoOscuro;
+    localStorage.setItem('modoOscuro', String(this.modoOscuro));
   }
 
   logout(): void {

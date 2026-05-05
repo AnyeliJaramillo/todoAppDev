@@ -1,4 +1,4 @@
-<div class="layout-shell">
+<div class="layout-shell" [class.dark-mode]="modoOscuro">
   <aside class="sidebar">
     <div>
       <h1 class="logo">TodoAppDev</h1>
@@ -16,11 +16,19 @@
         </div>
       </div>
 
+      <button class="modo-btn" (click)="toggleModoOscuro()">
+        {{ modoOscuro ? ' Modo claro' : ' Modo oscuro' }}
+      </button>
+
       <nav class="menu">
         <!-- ADMIN -->
         <ng-container *ngIf="esAdmin">
-          <button class="menu-btn" routerLink="/admin" routerLinkActive="activo"
-            [routerLinkActiveOptions]="{ exact: true }">
+          <button
+            class="menu-btn"
+            routerLink="/admin"
+            routerLinkActive="activo"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
             Inicio
           </button>
 
@@ -31,6 +39,7 @@
           <button class="menu-btn" routerLink="/tareas" routerLinkActive="activo">
             Tareas
           </button>
+
           <button class="menu-btn" routerLink="/usuarios" routerLinkActive="activo">
             Usuarios
           </button>
@@ -38,16 +47,28 @@
 
         <!-- INGENIERO -->
         <ng-container *ngIf="esIngeniero">
-          <button class="menu-btn" routerLink="/ingeniero" routerLinkActive="activo"
-            [routerLinkActiveOptions]="{ exact: true }">
+          <button
+            class="menu-btn"
+            routerLink="/ingeniero"
+            routerLinkActive="activo"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
             Inicio
           </button>
 
-          <button class="menu-btn" routerLink="/mis-proyectos" routerLinkActive="activo">
+          <button
+            class="menu-btn"
+            routerLink="/ingeniero/proyectos"
+            routerLinkActive="activo"
+          >
             Mis proyectos
           </button>
 
-          <button class="menu-btn" routerLink="/mis-tareas" routerLinkActive="activo">
+          <button
+            class="menu-btn"
+            routerLink="/ingeniero/tareas"
+            routerLinkActive="activo"
+          >
             Mis tareas
           </button>
         </ng-container>

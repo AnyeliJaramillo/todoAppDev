@@ -1,22 +1,49 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProyectosComponent } from './proyectos';
+import { RouterTestingModule } from '@angular/router/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ProyectosService } from './proyectos.service';
 
-import { Proyectos } from './proyectos';
+describe('HU4 - Proyectos', () => {
+  let component: ProyectosComponent;
+  let fixture: ComponentFixture<ProyectosComponent>;
 
-describe('Proyectos', () => {
-  let component: Proyectos;
-  let fixture: ComponentFixture<Proyectos>;
+  const proyectosServiceMock = {
+    obtenerProyectos: () => ({
+      subscribe: (observer: any) => observer.next([])
+    }),
+    obtenerIngenieros: () => ({
+      subscribe: (observer: any) => observer.next([])
+    }),
+    crearProyecto: () => ({
+      subscribe: (observer: any) => observer.next({})
+    }),
+    actualizarProyecto: () => ({
+      subscribe: (observer: any) => observer.next({})
+    }),
+    eliminarProyecto: () => ({
+      subscribe: (observer: any) => observer.next({})
+    })
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Proyectos],
+      imports: [
+        ProyectosComponent,
+        RouterTestingModule,
+        HttpClientTestingModule
+      ],
+      providers: [
+        { provide: ProyectosService, useValue: proyectosServiceMock }
+      ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Proyectos);
+    fixture = TestBed.createComponent(ProyectosComponent);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('debe crear el componente', () => {
     expect(component).toBeTruthy();
   });
 });

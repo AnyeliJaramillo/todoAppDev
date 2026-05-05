@@ -1,22 +1,22 @@
 import { ProyectoModel } from './proyectos.model';
 import { ProyectoBody } from './proyectos.types';
+import Tarea from '../tareas/tareas.model';
 
 export class ProyectosService {
-
   // CREAR
   async crearProyecto(data: ProyectoBody) {
     const nuevoProyecto = new ProyectoModel({
       ...data,
-      ingenieroAsignado: data.ingenieroAsignado || null // 👈 clave
+      ingenieroAsignado: data.ingenieroAsignado || null
     });
 
     return await nuevoProyecto.save();
   }
 
-  // LISTAR (CON NOMBRE DEL INGENIERO)
+  // LISTAR
   async obtenerProyectos() {
     return await ProyectoModel.find()
-      .populate('ingenieroAsignado', 'nombre correo') // 👈 clave
+      .populate('ingenieroAsignado', 'nombre correo')
       .sort({ createdAt: -1 });
   }
 
@@ -32,18 +32,34 @@ export class ProyectosService {
       id,
       {
         ...data,
-        ingenieroAsignado: data.ingenieroAsignado || null // 👈 clave
+        ingenieroAsignado: data.ingenieroAsignado || null
       },
       {
         new: true,
-        runValidators: true,
+        runValidators: true
       }
     ).populate('ingenieroAsignado', 'nombre correo');
   }
 
-  // ELIMINAR
+  // ELIMINAR PROYECTO Y SUS TAREAS
   async eliminarProyecto(id: string) {
-    return await ProyectoModel.findByIdAndDelete(id);
+    const proyecto = await ProyectoModel.findById(id);
+
+    if (!proyecto) {
+      return null;
+    }
+
+    await Tarea.deleteMany({ proyecto: id });
+    await ProyectoModel.findByIdAndDelete(id);
+
+    return proyecto;
+  }
+
+  // PROYECTOS POR INGENIERO
+  async obtenerProyectosPorIngeniero(ingenieroId: string) {
+    return await ProyectoModel.find({ ingenieroAsignado: ingenieroId })
+      .populate('ingenieroAsignado', 'nombre correo rol')
+      .sort({ createdAt: -1 });
   }
 }
 

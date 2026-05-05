@@ -22,6 +22,9 @@
       <button class="btn-nuevo" type="button" (click)="abrirModalTarea()">
         + Nueva tarea
       </button>
+      <button class="btn-secundario" (click)="abrirReporte()">
+   Ver reporte
+</button>
     </div>
   </div>
 
@@ -36,6 +39,63 @@
       <h2>{{ proyectosActivos }}</h2>
     </div>
   </div>
+
+  <!-- ===================== -->
+<!-- REPORTE MENSUAL -->
+<!-- ===================== -->
+
+
+  <div class="modal-fondo" *ngIf="mostrarReporte">
+  <div class="modal">
+
+    <h2>Reporte mensual</h2>
+
+    <div class="campo">
+      <label>Selecciona mes</label>
+      <input type="month" [(ngModel)]="mesSeleccionado" />
+    </div>
+
+    <div class="acciones-modal">
+      <button class="btn-guardar" (click)="generarReporte()">
+        Generar reporte
+      </button>
+      <button class="btn-cancelar" (click)="cerrarReporte()">
+        Cerrar
+      </button>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="reporte-grid" *ngIf="reporte.totalProyectos > 0">
+
+      <div class="reporte-card">
+        <span>Total proyectos</span>
+        <h2>{{ reporte.totalProyectos }}</h2>
+      </div>
+
+      <div class="reporte-card">
+        <span>Activos</span>
+        <h2>{{ reporte.activos }}</h2>
+      </div>
+
+      <div class="reporte-card">
+        <span>Finalizados</span>
+        <h2>{{ reporte.finalizados }}</h2>
+      </div>
+
+      <div class="reporte-card">
+        <span>Total tareas</span>
+        <h2>{{ reporte.totalTareas }}</h2>
+      </div>
+
+      <div class="reporte-card">
+        <span>Usuarios</span>
+        <h2>{{ reporte.totalUsuarios }}</h2>
+      </div>
+
+    </div>
+
+  </div>
+</div>
 
   <div class="panel-proyectos">
     <div class="panel-header">

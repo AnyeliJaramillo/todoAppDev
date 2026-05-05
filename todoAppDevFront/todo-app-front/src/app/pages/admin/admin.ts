@@ -29,6 +29,16 @@ export class AdminComponent implements OnInit {
   mostrarMensaje = false;
   tipoMensaje: 'success' | 'error' = 'success';
 
+  mostrarReporte = false;
+
+abrirReporte() {
+  this.mostrarReporte = true;
+}
+
+cerrarReporte() {
+  this.mostrarReporte = false;
+}
+
   proyectoForm: Proyecto = {
     nombre: '',
     descripcion: '',
@@ -53,6 +63,18 @@ export class AdminComponent implements OnInit {
     prioridad: 'Media',
     estado: 'Pendiente'
   };
+  mesSeleccionado: string = '';
+
+reporte = {
+  totalProyectos: 0,
+  activos: 0,
+  finalizados: 0,
+  totalTareas: 0,
+  totalUsuarios: 0
+};
+
+tareas: any[] = [];
+usuarios: any[] = [];
 
   constructor(
     private router: Router,
@@ -69,8 +91,25 @@ export class AdminComponent implements OnInit {
   ngOnInit(): void {
     this.cargarProyectos();
     this.cargarIngenieros();
+    this.cargarTareas();
+this.cargarUsuarios();
   }
 
+  cargarTareas() {
+  this.http.get<any>('http://localhost:4000/api/tareas').subscribe({
+    next: (res) => {
+      this.tareas = res;
+    }
+  });
+}
+
+cargarUsuarios() {
+  this.http.get<any>('http://localhost:4000/api/usuarios').subscribe({
+    next: (res) => {
+      this.usuarios = res;
+    }
+  });
+}
   cargarProyectos(): void {
     this.cargando = true;
 
@@ -88,7 +127,41 @@ export class AdminComponent implements OnInit {
       }
     });
   }
+generarReporte() {
 
+  if (!this.mesSeleccionado) return;
+
+  const mes = new Date(this.mesSeleccionado).getMonth();
+  const anio = new Date(this.mesSeleccionado).getFullYear();
+
+  // PROYECTOS
+  const proyectosMes = this.proyectos.filter(p => {
+    const fecha = new Date(p.fechaEntrega);
+    return fecha.getMonth() === mes && fecha.getFullYear() === anio;
+  });
+
+  this.reporte.totalProyectos = proyectosMes.length;
+
+  this.reporte.activos = proyectosMes.filter(p => p.estado === 'Activo').length;
+
+  this.reporte.finalizados = proyectosMes.filter(p => p.estado === 'Finalizado').length;
+
+  // TAREAS
+  const tareasMes = this.tareas.filter(t => {
+    const fecha = new Date(t.createdAt || new Date());
+    return fecha.getMonth() === mes && fecha.getFullYear() === anio;
+  });
+
+  this.reporte.totalTareas = tareasMes.length;
+
+  // USUARIOS
+  const usuariosMes = this.usuarios.filter(u => {
+    const fecha = new Date(u.createdAt || new Date());
+    return fecha.getMonth() === mes && fecha.getFullYear() === anio;
+  });
+
+  this.reporte.totalUsuarios = usuariosMes.length;
+}
   cargarIngenieros(): void {
     this.http.get<any>('http://localhost:4000/api/usuarios').subscribe({
       next: (respuesta) => {

@@ -5,8 +5,8 @@ import {
   obtenerUsuarioPorId,
   actualizarUsuario,
   eliminarUsuario,
-  loginUsuario,
-  obtenerIngenieros
+  obtenerIngenieros,
+  actualizarCredencialesUsuario
 } from './usuarios.service';
 
 export const getUsuarios = async (_req: Request, res: Response) => {
@@ -58,9 +58,9 @@ export const getUsuarioById = async (req: Request, res: Response) => {
       });
     }
 
-    res.status(200).json(usuario);
+    return res.status(200).json(usuario);
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       mensaje: 'Error al obtener usuario',
       error
     });
@@ -80,12 +80,12 @@ export const putUsuario = async (req: Request, res: Response) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       mensaje: 'Usuario actualizado correctamente',
       data: usuarioActualizado
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       mensaje: 'Error al actualizar usuario',
       error
     });
@@ -102,30 +102,31 @@ export const deleteUsuario = async (req: Request, res: Response) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       mensaje: 'Usuario eliminado correctamente'
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       mensaje: 'Error al eliminar usuario',
       error
     });
   }
 };
 
-export const postLogin = async (req: Request, res: Response) => {
+export const putCredencialesUsuario = async (req: Request, res: Response) => {
   try {
     const { correo, password } = req.body;
 
-    const resultado = await loginUsuario(correo, password);
+    const resultado = await actualizarCredencialesUsuario(
+      req.params.id as string,
+      correo,
+      password
+    );
 
-    res.status(200).json({
-      mensaje: 'Inicio de sesión correcto',
-      ...resultado
-    });
+    return res.status(200).json(resultado);
   } catch (error: any) {
-    res.status(401).json({
-      mensaje: error.message || 'Error al iniciar sesión'
+    return res.status(400).json({
+      mensaje: error.message || 'No se pudieron actualizar las credenciales'
     });
   }
 };

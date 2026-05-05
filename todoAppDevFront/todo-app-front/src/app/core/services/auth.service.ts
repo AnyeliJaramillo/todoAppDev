@@ -5,9 +5,8 @@ import { Observable, tap } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-// conecta con la api 
 export class AuthService {
-  private apiUrl = 'http://localhost:4000/api/usuarios';
+  private apiUrl = 'http://localhost:4000/api/auth';
 
   constructor(private http: HttpClient) {}
 
@@ -18,6 +17,42 @@ export class AuthService {
         localStorage.setItem('usuario', JSON.stringify(response.usuario));
       })
     );
+  }
+
+  loginConGoogle(credential: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/google-login`, { credential }).pipe(
+      tap((response) => {
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('usuario', JSON.stringify(response.usuario));
+      })
+    );
+  }
+
+  enviarCodigoRecuperacion(correo: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/enviar-codigo-recuperacion`, {
+      correo
+    });
+  }
+
+  verificarCodigoRecuperacion(correo: string, codigo: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/verificar-codigo-recuperacion`, {
+      correo,
+      codigo
+    });
+  }
+
+  restablecerPassword(correo: string, nuevaPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/restablecer-password`, {
+      correo,
+      nuevaPassword
+    });
+  }
+
+  actualizarCredenciales(id: string, correo: string, password: string): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/${id}/credenciales`, {
+      correo,
+      password
+    });
   }
 
   getUsuario() {

@@ -5,6 +5,10 @@ type ParamsId = {
   id: string;
 };
 
+type ParamsIngeniero = {
+  ingenieroId: string;
+};
+
 export class ProyectosController {
   // Crear proyecto
   async crear(req: Request, res: Response) {
@@ -32,6 +36,24 @@ export class ProyectosController {
     } catch (error: any) {
       res.status(500).json({
         mensaje: 'Error al obtener proyectos',
+        error: error.message,
+      });
+    }
+  }
+
+  // Obtener proyectos por ingeniero
+  async listarPorIngeniero(req: Request<ParamsIngeniero>, res: Response) {
+    try {
+      const { ingenieroId } = req.params;
+
+      const proyectos = await proyectosService.obtenerProyectosPorIngeniero(
+        ingenieroId
+      );
+
+      res.status(200).json(proyectos);
+    } catch (error: any) {
+      res.status(500).json({
+        mensaje: 'Error al obtener proyectos del ingeniero',
         error: error.message,
       });
     }
